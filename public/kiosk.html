@@ -35,23 +35,25 @@ dialog button { margin: .5rem 0 1.8rem; font-size: 1.2rem; }
 <main id="list"></main>
 <dialog id="ticket"></dialog>
 <script type="module">
-import { $, esc, api, live, colorOf, toast } from '/app.js';
+import { $, esc, api, live, branchKey, colorOf, toast } from '/app.js';
 let print = false, busy = false, timer;
 const dlg = $('#ticket');
 const ahead = (n) => n === 0 ? 'لا أحد في الانتظار' : `في الانتظار: ${n}`;
 live({ state(s) {
   print = s.print;
-  $('#org').textContent = s.org;
+  $('#org').textContent = [s.org, s.branch].filter(Boolean).join('، ');
+  $('h1').hidden = !!s.blocked;
+  if (s.blocked) { $('#list').innerHTML = `<p class="blocked">${esc(s.blocked)}</p>`; return; }
   $('#list').innerHTML = s.services.map((v) => `<button class="svc" data-id="${v.id}" style="--c:${colorOf(v.prefix)}">
     <i>${esc(v.prefix)}</i><span><b>${esc(v.name)}</b><small>${ahead(v.waiting)}</small></span></button>`).join('')
     || '<p>لا توجد خدمات متاحة الآن. راجع الاستقبال</p>';
-} });
+} }, branchKey);
 $('#list').onclick = async (e) => {
   const b = e.target.closest('.svc');
   if (!b || busy) return;
   busy = true;
   try {
-    const t = await api('POST', '/api/tickets', { service_id: +b.dataset.id });
+    const t = await api('POST', '/api/tickets', { branch: branchKey, service_id: +b.dataset.id });
     dlg.style.setProperty('--c', colorOf(t.prefix));
     dlg.innerHTML = `<div class="top">${esc(t.service)}</div><div class="num code">${esc(t.code)}</div>
       <p class="info">${t.ahead ? `أمامك في الانتظار: ${t.ahead}` : 'أنت التالي'}<br>تابع رقمك على الشاشة</p>

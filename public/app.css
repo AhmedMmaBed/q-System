@@ -26,6 +26,34 @@ input[type=checkbox] { width: 1.25em; height: 1.25em; accent-color: var(--petrol
 .bar h1 { font-size: 1.15rem; font-weight: 600; }
 .bar button { background: none; color: #fff; text-decoration: underline; text-underline-offset: .3em; padding: .3em; }
 
+main.manage { grid-template-columns: minmax(0, 1fr); max-width: 76rem; margin: auto; padding: 2rem clamp(1rem, 4vw, 3rem) 5rem; display: grid; gap: 3.2rem; }
+.head { display: flex; justify-content: space-between; align-items: center; margin-bottom: .8rem; }
+h2 { font-size: 1.4rem; }
+.today { font-size: 1.1rem; } .today b { font-size: 1.4rem; }
+.today span { display: inline-block; margin-inline-end: 2rem; }
+.wrap { overflow-x: auto; background: #fff; border-radius: 8px; }
+.wrap table { width: 100%; border-collapse: collapse; }
+.wrap th { text-align: start; font-weight: 500; color: var(--soft); }
+.wrap th, .wrap td { padding: .75rem 1rem; border-bottom: 1px solid var(--mist); white-space: nowrap; }
+.wrap td.svcs { white-space: normal; min-width: 14rem; }
+.wrap td .tag { margin-inline-end: .6rem; }
+.wrap tr.off td { color: var(--soft); background: #f3f7f8; }
+.wrap td button { padding: .35em .9em; }
+.set { display: grid; grid-template-columns: 1fr 1fr; gap: 3rem; }
+.manage form, dialog.form form { display: grid; gap: 1rem; align-content: start; justify-items: start; } .manage form > label, dialog.form form > label, dialog.form form > fieldset { width: 100%; }
+fieldset { border: 0; padding: 0; display: grid; gap: .5rem; } legend { font-weight: 500; margin-bottom: .4rem; }
+dialog.form { margin: auto; border: 0; border-radius: 10px; padding: 1.8rem; width: min(30rem, 94vw); color: var(--ink); }
+dialog.form::backdrop { background: rgb(7 59 70 / .7); }
+dialog.form .two { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; width: 100%; }
+.btns { display: flex; gap: .7rem; }
+@media (max-width: 700px) { .set { grid-template-columns: 1fr; } }
+select { font: inherit; color: inherit; width: 100%; padding: .6em .8em; border: 1px solid #7f9aa1; border-radius: 6px; background: #fff; }
+.thin { font-weight: 400; } .money { font-weight: 700; font-variant-numeric: tabular-nums; }
+.hint { color: var(--soft); }
+.blocked { margin: 20vh auto; padding: 0 1rem; max-width: 34rem; text-align: center; font-size: 1.6rem; font-weight: 600; }
+.notice { background: var(--sign); padding: .9rem 1.2rem; border-radius: 8px; font-weight: 500; }
+.status-grace, .status-expired { color: var(--bad); font-weight: 600; }
+
 #toast { position: fixed; bottom: 1.5rem; inset-inline: 0; margin: auto; width: fit-content; max-width: 90vw; padding: .8em 1.4em; border-radius: 8px; background: var(--ink); color: #fff; visibility: hidden; z-index: 20; }
 #toast.show { visibility: visible; }
 #toast.bad { background: var(--bad); }

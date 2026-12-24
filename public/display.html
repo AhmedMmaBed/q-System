@@ -30,7 +30,7 @@ td small { color: #b9d2d8; font-size: .75em; }
 <table id="board"><thead><tr><th>الخدمة<th>الموظف<th>الرقم الحالي<th>الشباك<th>الانتظار</tr></thead><tbody></tbody></table>
 <button id="sound">تشغيل صوت النداء</button>
 <script type="module">
-import { $, esc, live, colorOf } from '/app.js';
+import { $, esc, live, branchKey, colorOf } from '/app.js';
 const now = $('#now');
 let last = null, state = null, audio = null;
 const queue = []; let busy = false;
@@ -82,7 +82,9 @@ async function play() {
 live({
   state(s) {
     state = s;
-    $('#org').textContent = s.org;
+    $('#org').textContent = [s.org, s.branch].filter(Boolean).join('، ');
+    $('#board').hidden = !!s.blocked;
+    if (s.blocked) { last = null; now.innerHTML = `<div class="to">${esc(s.blocked)}</div>`; return; }
     if (!last) {
       const t = s.services.flatMap((v) => v.serving.map((x) => ({ ...x, service: v.name }))).sort((a, b) => b.called_at - a.called_at)[0];
       if (t) last = t;
@@ -91,7 +93,7 @@ live({
     board();
   },
   call(c) { queue.push(c); play(); },
-});
+}, branchKey);
 function enable() {
   audio ??= new AudioContext();
   audio.resume().then(() => { $('#sound').hidden = audio.state === 'running'; });
