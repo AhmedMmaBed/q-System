@@ -1,0 +1,107 @@
+<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>شاشة الأرقام</title><link rel="stylesheet" href="/app.css">
+<style>
+html { background: var(--petrol); color: #fff; }
+body { height: 100vh; display: grid; grid-template: auto 1fr / 38vw 1fr; overflow: hidden; }
+header { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: center; padding: 2vh 2.5vw; font-size: 3.6vh; font-weight: 600; }
+#clock { font-variant-numeric: tabular-nums; }
+/* the one loud thing in the hall: a road-sign panel for the number being called */
+#now { background: var(--sign); color: var(--ink); margin: 0 2.5vw 4vh 0; border-radius: 1.6vh; display: grid; align-content: center; justify-items: center; text-align: center; padding: 2vh 2vw; }
+#now .lead { font-size: 4vh; font-weight: 500; }
+#now .code { font-size: min(10.8vw, 30vh); line-height: 1.15; font-weight: 800; }
+#now .to { font-size: 7vh; font-weight: 700; line-height: 1.4; }
+#now .svc { font-size: 3.4vh; }
+#now.flash { animation: flash .5s 6 alternate; }
+@keyframes flash { to { background: #fff; } }
+@media (prefers-reduced-motion: reduce) { #now.flash { animation: none; outline: 1vh solid #fff; } }
+#board { --h: min(13vh, calc(80vh / var(--rows, 6))); margin: 0 2.5vw 4vh; border-collapse: collapse; align-self: start; font-size: calc(var(--h) * .3); }
+th { font-weight: 400; font-size: 2.3vh; color: #b9d2d8; text-align: start; height: 5vh; padding: 0 .5em; }
+td { height: var(--h); border-top: 1px solid #2b6673; padding: 0 .5em; line-height: 1.25; }
+td .svc { display: flex; align-items: center; gap: .6em; font-weight: 600; }
+td .tag { background: #fff; color: var(--c); }
+td.n { font-size: 1.75em; } td.w { font-size: 1.5em; font-weight: 700; }
+td small { color: #b9d2d8; font-size: .75em; }
+.none { color: #b9d2d8; font-weight: 400; }
+#sound { position: fixed; bottom: 3vh; left: 2.5vw; background: #fff; color: var(--ink); padding: .8em 1.4em; border-radius: 8px; font-weight: 600; }
+@media (max-width: 800px) { body { display: block; height: auto; overflow: auto; } #now { margin: 0 4vw 3vh; } #now .code { font-size: 26vw; } #board { width: 92vw; margin: 0 4vw 12vh; --h: 4.2rem; } }
+</style>
+<header><span id="org"></span><span id="clock"></span></header>
+<section id="now" aria-live="assertive"></section>
+<table id="board"><thead><tr><th>الخدمة<th>الموظف<th>الرقم الحالي<th>الشباك<th>الانتظار</tr></thead><tbody></tbody></table>
+<button id="sound">تشغيل صوت النداء</button>
+<script type="module">
+import { $, esc, live, colorOf } from '/app.js';
+const now = $('#now');
+let last = null, state = null, audio = null;
+const queue = []; let busy = false;
+
+function panel() {
+  now.innerHTML = last
+    ? `<div class="lead">الرقم</div><div class="code">${esc(last.code)}</div><div class="to">شباك ${esc(last.counter)}</div><div class="svc">${esc(last.service)}</div>`
+    : '<div class="to">أهلاً بكم</div><div class="svc">خذ رقمك من جهاز طلب الخدمة</div>';
+}
+function board() {
+  const rows = state.services.flatMap((v) => (v.serving.length ? [...v.serving].sort((a, b) => a.counter.localeCompare(b.counter, 'en', { numeric: true })) : [null])
+    .map((t, i) => `<tr style="--c:${colorOf(v.prefix)}">
+      <td>${i ? '' : `<div class="svc"><span class="tag">${esc(v.prefix)}</span>${esc(v.name)}</div>`}</td>
+      <td>${t ? esc(t.staff) : v.staff.length ? v.staff.map((s) => esc(s.name)).join('، ') : '<span class="none">لا يوجد موظف</span>'}</td>
+      <td class="n">${t ? `<span class="code">${esc(t.code)}</span>` : '<span class="none">–</span>'}</td>
+      <td class="w">${t ? esc(t.counter) : '<span class="none">–</span>'}</td>
+      <td>${i ? '' : v.waiting}</td></tr>`));
+  $('#board').style.setProperty('--rows', Math.max(rows.length, 1));
+  $('#board tbody').innerHTML = rows.join('');
+}
+function chime() {
+  for (const [f, at] of [[660, 0], [523, .35]]) {
+    const o = audio.createOscillator(), g = audio.createGain(), t = audio.currentTime + at;
+    o.frequency.value = f; o.connect(g).connect(audio.destination);
+    g.gain.setValueAtTime(.4, t); g.gain.exponentialRampToValueAtTime(.001, t + .6);
+    o.start(t); o.stop(t + .6);
+  }
+}
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+function speak(c) {
+  const voice = speechSynthesis.getVoices().find((v) => v.lang.startsWith('ar'));
+  if (!voice) return wait(1500);
+  const u = new SpeechSynthesisUtterance(`الرقم ${c.code[0]} ${+c.code.slice(1)}، شباك ${c.counter}`);
+  u.voice = voice; u.lang = voice.lang; u.rate = .9;
+  speechSynthesis.speak(u);
+  return Promise.race([new Promise((r) => (u.onend = u.onerror = r)), wait(9000)]);
+}
+async function play() {
+  if (busy) return;
+  busy = true;
+  while (queue.length) {
+    last = queue.shift();
+    panel();
+    now.classList.remove('flash'); void now.offsetWidth; now.classList.add('flash');
+    if (audio?.state === 'running') { chime(); await wait(1000); await speak(last); await wait(400); } else await wait(3000);
+  }
+  busy = false;
+}
+live({
+  state(s) {
+    state = s;
+    $('#org').textContent = s.org;
+    if (!last) {
+      const t = s.services.flatMap((v) => v.serving.map((x) => ({ ...x, service: v.name }))).sort((a, b) => b.called_at - a.called_at)[0];
+      if (t) last = t;
+    }
+    if (!busy) panel();
+    board();
+  },
+  call(c) { queue.push(c); play(); },
+});
+function enable() {
+  audio ??= new AudioContext();
+  audio.resume().then(() => { $('#sound').hidden = audio.state === 'running'; });
+}
+speechSynthesis?.getVoices();
+$('#sound').onclick = enable;
+enable();
+const tick = () => ($('#clock').textContent = new Date().toLocaleString('ar-u-nu-latn', { weekday: 'long', day: 'numeric', month: 'long', hour: 'numeric', minute: '2-digit' }));
+tick(); setInterval(tick, 5000);
+// keep the TV awake where the browser allows it
+const awake = () => document.visibilityState === 'visible' && navigator.wakeLock?.request('screen').catch(() => {});
+awake(); document.addEventListener('visibilitychange', awake);
+</script></html>

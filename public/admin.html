@@ -1,0 +1,107 @@
+<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>لوحة المدير</title><link rel="stylesheet" href="/app.css">
+<style>
+main { grid-template-columns: minmax(0, 1fr); max-width: 76rem; margin: auto; padding: 2rem clamp(1rem, 4vw, 3rem) 5rem; display: grid; gap: 3.2rem; }
+.head { display: flex; justify-content: space-between; align-items: center; margin-bottom: .8rem; }
+h2 { font-size: 1.4rem; }
+.today { font-size: 1.1rem; } .today b { font-size: 1.4rem; }
+.today span { display: inline-block; margin-inline-end: 2rem; }
+.wrap { overflow-x: auto; background: #fff; border-radius: 8px; }
+table { width: 100%; border-collapse: collapse; }
+th { text-align: start; font-weight: 500; color: var(--soft); }
+th, td { padding: .75rem 1rem; border-bottom: 1px solid var(--mist); white-space: nowrap; }
+td.svcs { white-space: normal; min-width: 14rem; }
+td .tag { margin-inline-end: .6rem; }
+tr.off td { color: var(--soft); background: #f3f7f8; }
+td button { padding: .35em .9em; }
+.set { display: grid; grid-template-columns: 1fr 1fr; gap: 3rem; }
+form { display: grid; gap: 1rem; align-content: start; justify-items: start; } form > label, form > fieldset { width: 100%; }
+fieldset { border: 0; padding: 0; display: grid; gap: .5rem; } legend { font-weight: 500; margin-bottom: .4rem; }
+dialog { margin: auto; border: 0; border-radius: 10px; padding: 1.8rem; width: min(30rem, 94vw); color: var(--ink); }
+dialog::backdrop { background: rgb(7 59 70 / .7); }
+dialog .two { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; width: 100%; }
+.btns { display: flex; gap: .7rem; }
+@media (max-width: 700px) { .set { grid-template-columns: 1fr; } }
+</style>
+<div id="app"></div><dialog id="dlg"></dialog>
+<script type="module">
+import { $, esc, api, live, colorOf, toast, loginForm, logout } from '/app.js';
+const app = $('#app'), dlg = $('#dlg');
+let d, built = false;
+const tag = (s) => `<span class="tag" style="--c:${colorOf(s.prefix)}">${esc(s.prefix)}</span>`;
+
+async function load() {
+  try { d = await api('GET', '/api/admin'); } catch (e) {
+    if (e.status === 401 || e.status === 403) {
+      built = false;
+      if (!$('.login')) loginForm(app, 'لوحة المدير', load);
+      if (e.status === 403) $('.error').textContent = 'هذا حساب موظف. ادخل بحساب المدير';
+    } else toast(e.message, true);
+    return;
+  }
+  if (!built) build();
+  const t = d.today;
+  $('.today').innerHTML = [['الأرقام اليوم', t.total], ['في الانتظار', t.waiting], ['تمت خدمتهم', t.done], ['لم يحضروا', t.noshow], ['متوسط الانتظار بالدقائق', t.wait ?? '–']]
+    .map(([k, v]) => `<span>${k}: <b>${v}</b></span>`).join('');
+  $('#staff').innerHTML = d.staff.map((s) => `<tr class="${s.active ? '' : 'off'}"><td>${esc(s.name)}</td><td>${esc(s.counter)}</td>
+    <td class="svcs">${d.services.filter((v) => s.services.includes(v.id)).map((v) => esc(v.name)).join('، ') || '–'}</td>
+    <td>${s.served}</td><td>${s.active ? 'يعمل' : 'موقوف'}</td><td><button class="plain" data-staff="${s.id}">تعديل</button></td></tr>`).join('')
+    || '<tr><td colspan="6">لا يوجد موظفون. أضف أول موظف وحدد شباكه وخدماته</td></tr>';
+  $('#services').innerHTML = d.services.map((v) => {
+    const l = d.state.services.find((x) => x.id === v.id);
+    return `<tr class="${v.active ? '' : 'off'}"><td>${tag(v)}${esc(v.name)}</td><td>${l?.waiting ?? '–'}</td>
+      <td>${l?.serving.map((x) => `<span class="code">${esc(x.code)}</span>`).join('، ') || '–'}</td>
+      <td>${v.active ? 'متاحة' : 'موقوفة'}</td><td><button class="plain" data-service="${v.id}">تعديل</button></td></tr>`;
+  }).join('');
+}
+let watching = false;
+function build() {
+  built = true;
+  app.innerHTML = `<div class="bar"><h1>لوحة المدير</h1><button id="out">تسجيل الخروج</button></div><main>
+  <p class="today"></p>
+  <section><div class="head"><h2>الموظفون</h2><button class="primary" data-staff="new">إضافة موظف</button></div>
+    <div class="wrap"><table><thead><tr><th>الاسم<th>الشباك<th>الخدمات<th>خدم اليوم<th>الحالة<th></tr></thead><tbody id="staff"></tbody></table></div></section>
+  <section><div class="head"><h2>الخدمات</h2><button class="primary" data-service="new">إضافة خدمة</button></div>
+    <div class="wrap"><table><thead><tr><th>الخدمة<th>الانتظار<th>الرقم الحالي<th>الحالة<th></tr></thead><tbody id="services"></tbody></table></div></section>
+  <div class="set"><form id="settings"><h2>الإعدادات</h2><label>اسم المكان<input name="org" value="${esc(d.state.org)}" required></label>
+    <label class="check"><input type="checkbox" name="print" ${d.state.print ? 'checked' : ''}>طباعة الرقم من جهاز طلب الخدمة</label><button class="primary">حفظ الإعدادات</button></form>
+  <form id="pass"><h2>كلمة مرور المدير</h2><label>الحالية<input type="password" name="current" dir="ltr" autocomplete="current-password" required></label>
+    <label>الجديدة<input type="password" name="password" dir="ltr" autocomplete="new-password" minlength="6" required></label><button class="primary">تغيير كلمة المرور</button></form></div></main>`;
+  $('#settings').onsubmit = (e) => submit(e, 'PUT', '/api/admin/settings', (f) => ({ org: f.get('org'), print: f.has('print') }), 'تم حفظ الإعدادات');
+  $('#pass').onsubmit = (e) => submit(e, 'PUT', '/api/admin/password', (f) => Object.fromEntries(f), 'تم تغيير كلمة المرور', () => e.target.reset());
+  if (!watching) { watching = true; live({ state: () => built && load() }); }
+}
+async function submit(e, method, url, body, ok, after) {
+  e.preventDefault();
+  try { await api(method, url, body(new FormData(e.target))); toast(ok); after?.(); load(); }
+  catch (err) { const p = $('.error', e.target); if (p) p.textContent = err.message; else toast(err.message, true); }
+}
+function open(html, kind, id, body) {
+  dlg.innerHTML = `<form>${html}<p class="error" role="alert"></p><div class="btns"><button class="primary">حفظ</button><button type="button" class="plain" id="cancel">إلغاء</button></div></form>`;
+  $('#cancel').onclick = () => dlg.close();
+  $('form', dlg).onsubmit = (e) => submit(e, id ? 'PUT' : 'POST', `/api/admin/${kind}${id ? '/' + id : ''}`, body, 'تم الحفظ', () => dlg.close());
+  dlg.showModal();
+}
+function editStaff(s) {
+  open(`<h2>${s ? 'تعديل موظف' : 'إضافة موظف'}</h2><label>اسم الموظف<input name="name" value="${esc(s?.name)}" required></label>
+    <div class="two"><label>رقم الشباك<input name="counter" value="${esc(s?.counter)}" required></label>
+    <label>اسم الدخول<input name="username" dir="ltr" value="${esc(s?.username)}" autocomplete="off" autocapitalize="none" required></label></div>
+    <label>${s ? 'كلمة مرور جديدة (اتركها فارغة لعدم التغيير)' : 'كلمة المرور (6 أحرف على الأقل)'}<input name="password" type="password" dir="ltr" autocomplete="new-password" minlength="6" ${s ? '' : 'required'}></label>
+    <fieldset><legend>الخدمات المسؤول عنها</legend>${d.services.filter((v) => v.active || s?.services.includes(v.id)).map((v) => `<label class="check"><input type="checkbox" name="services" value="${v.id}" ${s?.services.includes(v.id) ? 'checked' : ''}>${esc(v.name)}</label>`).join('')}</fieldset>
+    ${s ? `<label class="check"><input type="checkbox" name="active" ${s.active ? 'checked' : ''}>الموظف يعمل حالياً</label>` : ''}`,
+  'staff', s?.id, (f) => ({ ...Object.fromEntries(f), services: f.getAll('services').map(Number), active: !s || f.has('active') }));
+}
+function editService(v) {
+  open(`<h2>${v ? 'تعديل خدمة' : 'إضافة خدمة'}</h2><label>اسم الخدمة<input name="name" value="${esc(v?.name)}" required></label>
+    <label>رمز الخدمة، حرف إنجليزي يسبق الرقم<input name="prefix" dir="ltr" maxlength="1" value="${esc(v?.prefix)}" required></label>
+    ${v ? `<label class="check"><input type="checkbox" name="active" ${v.active ? 'checked' : ''}>الخدمة متاحة للعملاء</label>` : ''}`,
+  'services', v?.id, (f) => ({ ...Object.fromEntries(f), active: !v || f.has('active') }));
+}
+app.onclick = (e) => {
+  if (e.target.id === 'out') return logout();
+  const { staff, service } = e.target.dataset;
+  if (staff) editStaff(d.staff.find((s) => s.id === +staff));
+  if (service) editService(d.services.find((s) => s.id === +service));
+};
+load();
+</script></html>
