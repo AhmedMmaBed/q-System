@@ -1,0 +1,23 @@
+.hall { background: var(--petrol); color: #fff; }
+.hall {  height: 100vh; display: grid; grid-template: auto 1fr / 38vw 1fr; overflow: hidden; }
+.hall header { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: center; padding: 2vh 2.5vw; font-size: 3.6vh; font-weight: 600; }
+#clock { font-variant-numeric: tabular-nums; }
+/* the one loud thing in the hall: a road-sign panel for the number being called */
+#now { background: var(--sign); color: var(--ink); margin: 0 2.5vw 4vh 0; border-radius: 1.6vh; display: grid; align-content: center; justify-items: center; text-align: center; padding: 2vh 2vw; }
+#now .lead { font-size: 4vh; font-weight: 500; }
+#now .code { font-size: min(10.8vw, 30vh); line-height: 1.15; font-weight: 800; }
+#now .to { font-size: 7vh; font-weight: 700; line-height: 1.4; }
+#now .service { font-size: 3.4vh; }
+#now.flash { animation: flash .5s 6 alternate; }
+@keyframes flash { to { background: #fff; } }
+@media (prefers-reduced-motion: reduce) { #now.flash { animation: none; outline: 1vh solid #fff; } }
+#board { --h: min(13vh, calc(80vh / var(--rows, 6))); margin: 0 2.5vw 4vh; border-collapse: collapse; align-self: start; font-size: calc(var(--h) * .3); }
+th { font-weight: 400; font-size: 2.3vh; color: #b9d2d8; text-align: start; height: 5vh; padding: 0 .5em; }
+td { height: var(--h); border-top: 1px solid #2b6673; padding: 0 .5em; line-height: 1.25; }
+td .service { display: flex; align-items: center; gap: .6em; font-weight: 600; }
+td .tag { background: #fff; color: var(--c); }
+td.n { font-size: 1.75em; } td.w { font-size: 1.5em; font-weight: 700; }
+td small { color: #b9d2d8; font-size: .75em; }
+.none { color: #b9d2d8; font-weight: 400; }
+#sound { position: fixed; bottom: 3vh; left: 2.5vw; background: #fff; color: var(--ink); padding: .8em 1.4em; border-radius: 8px; font-weight: 600; }
+@media (max-width: 800px) { .hall { display: block; height: auto; overflow: auto; } #now { margin: 0 4vw 3vh; } #now .code { font-size: 26vw; } #board { width: 92vw; margin: 0 4vw 12vh; --h: 4.2rem; } }

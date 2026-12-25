@@ -1,7 +1,0 @@
-<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width">
-<title>نظام الدور</title><link rel="stylesheet" href="/app.css"><div id="app"></div>
-<script type="module">
-import { $, api, denied } from '/app.js';
-// Signed in already: go to the right page. Otherwise show the login form.
-api('GET', '/api/session').then(({ role }) => location.replace('/' + role)).catch((e) => denied(e, $('#app')));
-</script></html>

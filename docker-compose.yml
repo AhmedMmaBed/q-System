@@ -1,0 +1,20 @@
+services:
+  app:
+    build: .
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgres://queue:${DB_PASSWORD:?set DB_PASSWORD}@db:5432/queue
+      OWNER_PASSWORD: ${OWNER_PASSWORD:?set OWNER_PASSWORD}
+      TIMEZONE: ${TIMEZONE:-Asia/Kuwait}
+      TRUST_PROXY: ${TRUST_PROXY:-0}
+    ports: ["${PORT:-3000}:3000"]
+    depends_on:
+      db: { condition: service_healthy }
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment: { POSTGRES_USER: queue, POSTGRES_DB: queue, POSTGRES_PASSWORD: "${DB_PASSWORD:?set DB_PASSWORD}" }
+    volumes: ["db:/var/lib/postgresql/data"]
+    healthcheck: { test: ["CMD-SHELL", "pg_isready -U queue"], interval: 5s, timeout: 3s, retries: 10 }
+volumes:
+  db:

@@ -1,5 +1,5 @@
-@font-face { font-family: Alexandria; src: url(/fonts/alexandria-arabic-wght-normal.woff2); font-weight: 100 900; font-display: swap; unicode-range: U+0600-06FF, U+0750-077F, U+FB50-FDFF, U+FE70-FEFF, U+200C-200F; }
-@font-face { font-family: Alexandria; src: url(/fonts/alexandria-latin-wght-normal.woff2); font-weight: 100 900; font-display: swap; unicode-range: U+0000-00FF, U+2000-200B, U+2010-206F; }
+@font-face { font-family: Alexandria; src: url(./fonts/alexandria-arabic-wght-normal.woff2); font-weight: 100 900; font-display: swap; unicode-range: U+0600-06FF, U+0750-077F, U+FB50-FDFF, U+FE70-FEFF, U+200C-200F; }
+@font-face { font-family: Alexandria; src: url(./fonts/alexandria-latin-wght-normal.woff2); font-weight: 100 900; font-display: swap; unicode-range: U+0000-00FF, U+2000-200B, U+2010-206F; }
 :root { --petrol: #073b46; --petrol-2: #0d505e; --sign: #ffc627; --mist: #e3edef; --ink: #0a2b33; --soft: #4b6870; --line: #c3d3d7; --bad: #b3261e; }
 * { box-sizing: border-box; margin: 0; }
 html { font-family: Alexandria, Tahoma, sans-serif; color: var(--ink); background: var(--mist); }
@@ -57,5 +57,6 @@ select { font: inherit; color: inherit; width: 100%; padding: .6em .8em; border:
 #toast { position: fixed; bottom: 1.5rem; inset-inline: 0; margin: auto; width: fit-content; max-width: 90vw; padding: .8em 1.4em; border-radius: 8px; background: var(--ink); color: #fff; visibility: hidden; z-index: 20; }
 #toast.show { visibility: visible; }
 #toast.bad { background: var(--bad); }
-.offline::after { content: 'انقطع الاتصال بالسيرفر. جارٍ إعادة المحاولة'; position: fixed; top: 0; inset-inline: 0; background: var(--bad); color: #fff; text-align: center; padding: .4em; z-index: 30; }
-@media print { .offline::after, #toast { display: none; } }
+.offline { position: fixed; top: 0; inset-inline: 0; background: var(--bad); color: #fff; text-align: center; padding: .4em; z-index: 30; }
+@media print { .offline, #toast { display: none; } }
+.center { text-align: center; }

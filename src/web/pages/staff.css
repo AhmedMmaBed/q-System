@@ -1,0 +1,12 @@
+.desk { display: grid; grid-template-columns: 1.4fr 1fr; gap: 3rem; padding: 2.5rem clamp(1rem, 4vw, 3rem); max-width: 80rem; margin: auto; }
+.desk h2 { font-size: 1.15rem; margin-bottom: .8rem; }
+#cur { background: #fff; border-radius: 10px; border-top: 10px solid var(--c, var(--line)); padding: 1.5rem; text-align: center; }
+#cur .code { font-size: 6.5rem; line-height: 1.3; }
+#cur p { color: var(--soft); font-size: 1.1rem; }
+#cur .empty { padding: 3.6rem 0; }
+.acts { display: grid; grid-template-columns: repeat(3, 1fr); gap: .8rem; margin-top: 1rem; }
+#next { grid-column: 1 / -1; background: var(--sign); color: var(--ink); font-size: 1.6rem; font-weight: 700; padding: 1.1rem; border-radius: 10px; }
+.desk ol { list-style: none; padding: 0; max-height: 65vh; overflow: auto; }
+.desk li { display: flex; align-items: center; gap: .8rem; padding: .7rem 0; border-top: 1px solid var(--line); }
+.desk li time { margin-inline-start: auto; color: var(--soft); }
+@media (max-width: 800px) { .desk { grid-template-columns: 1fr; gap: 2rem; } }

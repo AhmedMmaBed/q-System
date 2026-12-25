@@ -1,0 +1,3 @@
+.manage.owner { max-width: 88rem; }
+.wrap .void td { text-decoration: line-through; color: var(--soft); }
+.wrap .row button + button { margin-inline-start: .4rem; }
