@@ -51,7 +51,6 @@ export default function Display() {
   const offline = useLive(branchKey, { onState: (s) => { if (s.blocked === undefined) day.current = s.day; setState(s); }, onCall: announce });
 
   useEffect(() => {
-    window.speechSynthesis?.getVoices();
     void enableSound().then(setSound);
     // keep the TV awake where the browser allows it
     const awake = () => { if (document.visibilityState === 'visible') void navigator.wakeLock?.request('screen').catch(() => {}); };
