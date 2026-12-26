@@ -128,3 +128,25 @@ test('password change signs out other sessions', async () => {
   expect((await c.admin('GET', '/api/admin')).status).toBe(200);
   expect((await other('GET', '/api/admin')).status).toBe(401);
 });
+
+test('each company brands its own screens', async () => {
+  const c = await company(app, owner, 'brand'), other = await company(app, owner, 'plain');
+  const png = Buffer.concat([Buffer.from('89504e470d0a1a0a', 'hex'), Buffer.alloc(50)]);
+  const set = (body: object) => c.admin('PUT', '/api/admin/branding', body);
+  expect((await set({ color: '#ffee88' })).status).toBe(400); // white text would be unreadable
+  expect((await set({ color: 'red' })).status).toBe(400);
+  expect((await set({ color: null, logo: Buffer.from('<svg onload="x"/>').toString('base64') })).status).toBe(400);
+  expect((await client(app)('PUT', '/api/admin/branding', { color: null })).status).toBe(401);
+  expect((await set({ color: '#5b1a6b', logo: png.toString('base64') })).status).toBe(200);
+  const { logo, color } = (await adminData(c.admin)).company;
+  expect(color).toBe('#5b1a6b');
+  const image = await app.inject(logo!);
+  expect(image.headers['content-type']).toBe('image/png');
+  expect(image.rawPayload.equals(png)).toBe(true);
+  expect((await app.inject('/api/logo/' + other.key)).statusCode).toBe(404);
+  await set({ color: null }); // leaving the logo out keeps it
+  expect((await adminData(c.admin)).company).toMatchObject({ color: null, logo });
+  await set({ color: null, logo: null });
+  expect((await adminData(c.admin)).company.logo).toBeNull();
+  expect((await app.inject(logo!)).statusCode).toBe(404);
+});

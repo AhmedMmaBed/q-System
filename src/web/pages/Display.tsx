@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import type { BranchState, Call } from '../../shared/types.ts';
 import { announcer, enableSound } from '../announce.ts';
 import { branchKey, useLive } from '../api.ts';
-import { Code, Offline, Tag } from '../ui.tsx';
+import { brandStyle, Code, Logo, Offline, Tag } from '../ui.tsx';
 import './display.css';
 
 type Open = Extract<BranchState, { blocked?: undefined }>;
@@ -64,9 +64,9 @@ export default function Display() {
   const open = state.blocked === undefined;
   const call = open ? (called?.day === state.day ? called.call : latest(state.services)) : undefined;
   return (
-    <div className="hall">
+    <div className="hall" style={brandStyle(state)}>
       <Offline show={offline} />
-      <header><span>{[state.org, state.branch].filter(Boolean).join('، ')}</span><Clock timezone={open ? state.timezone : undefined} /></header>
+      <header><span className="org"><Logo src={state.logo} />{[state.org, state.branch].filter(Boolean).join('، ')}</span><Clock timezone={open ? state.timezone : undefined} /></header>
       <section id="now" key={called?.n ?? 0} className={called ? 'flash' : ''} aria-live="assertive">
         {!open ? <div className="to">{state.blocked}</div>
           : call ? <><div className="lead">الرقم</div><div className="code">{call.code}</div><div className="to">شباك {call.counter}</div><div className="service">{call.service}</div></>

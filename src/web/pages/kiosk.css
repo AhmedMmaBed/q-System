@@ -1,7 +1,9 @@
 .kiosk { min-height: 100vh; display: grid; grid-template-rows: auto 1fr; user-select: none; }
 .kiosk header { padding: clamp(1.5rem, 5vh, 4rem) 6vw clamp(1rem, 3vh, 2rem); }
 .kiosk header p { font-size: clamp(1rem, 2vw, 1.5rem); color: var(--soft); }
-.kiosk h1 { font-size: clamp(1.8rem, 5vw, 3.6rem); line-height: 1.3; }
+.kiosk .logo { height: clamp(3.5rem, 9vh, 7rem); max-width: 60vw; margin-bottom: 1rem; }
+.ticket .org { display: none; }
+.kiosk h1 { color: var(--petrol); font-size: clamp(1.8rem, 5vw, 3.6rem); line-height: 1.3; }
 #services { padding: 0 6vw 5vh; display: grid; gap: 1.2rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr)); align-content: start; }
 /* each service is a tear-off ticket: coloured stub, perforation, body */
 .svc { display: flex; align-items: stretch; text-align: start; background: #fff; border-radius: 10px; overflow: hidden; min-height: clamp(8rem, 17vh, 12rem); padding: 0; }
@@ -19,11 +21,13 @@
 .when { color: var(--soft); font-size: 1rem; }
 .ticket button { margin: .5rem 0 1.8rem; font-size: 1.2rem; }
 @media print {
-  @page { size: 80mm 90mm; margin: 4mm; }
+  @page { size: 80mm 110mm; margin: 4mm; }
   html, body, .kiosk { background: #fff; min-height: 0; display: block; }
   .kiosk header, #services, .ticket button { display: none; }
   .ticket { position: absolute; inset: 0 0 auto; margin: 0; width: 100%; max-width: none; color: #000; border-radius: 0; }
   .ticket::backdrop { display: none; }
+  .ticket .org { display: grid; justify-items: center; gap: 1mm; font-size: 11pt; }
+  .ticket .logo { height: 12mm; max-width: 60mm; filter: grayscale(1); }
   .top { background: none; color: #000; border-bottom: 2px dashed #000; padding: 2mm; font-size: 14pt; }
   .num { font-size: 54pt; } .info { font-size: 12pt; } .when { color: #000; font-size: 9pt; }
 }

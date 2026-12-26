@@ -6,6 +6,7 @@ import { limit, requireRole } from './auth.ts';
 import { rows, type Db, type Queryable, type Tx } from './db.ts';
 import { Fail, parse } from './errors.ts';
 import { notify } from './live.ts';
+import { logoUrl } from './branding.ts';
 import { branches, companies, services, settings, staffServices, tickets, users } from './schema.ts';
 import { isOpen, statusOf, todayIn } from './subscriptions.ts';
 
@@ -25,7 +26,7 @@ type OpenBranch = NonNullable<Awaited<ReturnType<typeof openBranch>>>;
 
 export async function branchState(db: Db, b: OpenBranch | undefined): Promise<BranchState> {
   if (!b) return { blocked: BAD_LINK };
-  const head = { org: b.company.name, branch: b.name };
+  const head = { org: b.company.name, branch: b.name, color: b.company.color, logo: logoUrl(b.key, b.company.logoVersion) };
   if (!b.open) return { ...head, blocked: PAUSED };
   const today = and(eq(tickets.branchId, b.id), eq(tickets.day, b.day));
   const [list, staff, waiting, serving] = await Promise.all([
@@ -64,7 +65,7 @@ async function takeTicket(tx: Tx, key: string, serviceId: number): Promise<NewTi
   const code = v.prefix + String(n!.last).padStart(3, '0');
   const [t] = await tx.insert(tickets).values({ branchId: b.id, serviceId: v.id, day: b.day, code }).returning({ createdAt: tickets.createdAt });
   await notify(tx, b);
-  return { code, prefix: v.prefix, service: v.name, ahead: w!.ahead, createdAt: t!.createdAt.toISOString() };
+  return { code, prefix: v.prefix, service: v.name, ahead: w!.ahead, createdAt: t!.createdAt.toISOString(), timezone: b.company.timezone };
 }
 
 const servingBy = (staffId: number, day: string) => and(eq(tickets.staffId, staffId), eq(tickets.day, day), eq(tickets.status, 'serving'));
@@ -127,7 +128,7 @@ export function queueRoutes(app: FastifyInstance, db: Db) {
           .where(and(eq(tickets.branchId, b.id), eq(tickets.day, b.day), eq(tickets.status, 'waiting'))).orderBy(tickets.id),
       ]);
       return {
-        name: u.name, counter: u.counter, branch: b.name, branchKey: b.key, services: names.map((s) => s.name), current,
+        name: u.name, counter: u.counter, branch: b.name, branchKey: b.key, timezone: b.company.timezone, services: names.map((s) => s.name), current,
         waiting: waiting.map((t) => ({ ...t, createdAt: t.createdAt.toISOString() })),
       };
     });

@@ -6,6 +6,7 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { authRoutes, hashPassword, purgeExpired } from './auth.ts';
+import { brandingRoutes } from './branding.ts';
 import { companyRoutes } from './company.ts';
 import { connect, prepare } from './db.ts';
 import { Fail } from './errors.ts';
@@ -50,6 +51,7 @@ export async function buildApp(config: Config) {
   authRoutes(app, db);
   queueRoutes(app, db);
   companyRoutes(app, db);
+  brandingRoutes(app, db);
   ownerRoutes(app, db, config.timezone);
   live.routes(app);
 

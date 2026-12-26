@@ -39,7 +39,7 @@ export default function Staff() {
         <section>
           <h2>في الانتظار: {d.waiting.length}</h2>
           <ol>
-            {d.waiting.map((t) => <li key={t.code}><Tag prefix={t.prefix} /><Code>{t.code}</Code><span>{t.service}</span><time>{clock(t.createdAt)}</time></li>)}
+            {d.waiting.map((t) => <li key={t.code}><Tag prefix={t.prefix} /><Code>{t.code}</Code><span>{t.service}</span><time>{clock(t.createdAt, d.timezone)}</time></li>)}
             {!d.waiting.length && <li>لا يوجد أحد. خدماتك: {d.services.join('، ') || 'لم تُحدد بعد'}</li>}
           </ol>
         </section>

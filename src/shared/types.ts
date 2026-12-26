@@ -4,17 +4,20 @@ export type Role = 'owner' | 'admin' | 'staff';
 export type CompanyStatus = 'active' | 'grace' | 'expired' | 'stopped';
 
 export type Serving = { code: string; counter: string; staff: string; calledAt: string };
+/** How a company's public screens look. */
+export type Brand = { color: string | null; logo: string | null };
+
 export type BranchState =
-  | { blocked: string; org?: string; branch?: string }
-  | {
+  | ({ blocked: string; org?: string; branch?: string } & Partial<Brand>)
+  | (Brand & {
       blocked?: undefined; org: string; branch: string; print: boolean; timezone: string; day: string;
       services: { id: number; name: string; prefix: string; waiting: number; staff: string[]; serving: Serving[] }[];
-    };
+    });
 export type Call = { code: string; prefix: string; service: string; counter: string };
-export type NewTicket = { code: string; prefix: string; service: string; ahead: number; createdAt: string };
+export type NewTicket = { code: string; prefix: string; service: string; ahead: number; createdAt: string; timezone: string };
 
 export type StaffDesk = {
-  name: string; counter: string; branch: string; branchKey: string; services: string[];
+  name: string; counter: string; branch: string; branchKey: string; timezone: string; services: string[];
   current: Call | null;
   waiting: { code: string; prefix: string; service: string; createdAt: string }[];
 };
@@ -27,7 +30,7 @@ export type AdminBranch = {
 };
 export type AdminStaff = { id: number; branchId: number; name: string; username: string; counter: string; active: boolean; services: number[]; served: number };
 export type AdminData = {
-  company: { name: string; price: number; paidUntil: string; daysLeft: number; status: CompanyStatus; payments: Payment[] };
+  company: Brand & { name: string; price: number; paidUntil: string; daysLeft: number; status: CompanyStatus; payments: Payment[] };
   currency: string; branches: AdminBranch[]; staff: AdminStaff[];
 };
 

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
-import type { CompanyStatus, Role } from '../shared/types.ts';
+import type { Brand, CompanyStatus, Role } from '../shared/types.ts';
 import { api, ApiError } from './api.ts';
 
 const COLORS = ['#0b7285', '#b4325f', '#4d6b1f', '#5b4bb5', '#b3480e', '#1c64b8', '#8a3ea0', '#2b7a53'];
@@ -14,8 +14,12 @@ export const Money = ({ value, currency }: { value: number; currency: string }) 
 export const Day = ({ value }: { value: string }) => (
   <span className="code thin">{value.length === 10 ? value.split('-').reverse().join('/') : new Date(value).toLocaleDateString('en-GB')}</span>
 );
-export const clock = (iso: string) => new Date(iso).toLocaleTimeString('ar-u-nu-latn', { timeStyle: 'short' });
+export const clock = (iso: string, timeZone: string) => new Date(iso).toLocaleTimeString('ar-u-nu-latn', { timeStyle: 'short', timeZone });
 export const STATUS: Record<CompanyStatus, string> = { active: 'سارٍ', grace: 'فترة سماح', expired: 'منتهٍ', stopped: 'موقوف' };
+/** The company's own background colour for a public screen. */
+export const brandStyle = (b?: Partial<Brand>) => (b?.color ? { '--petrol': b.color } : undefined) as CSSProperties | undefined;
+export const Logo = ({ src }: { src?: string | null }) => (src ? <img className="logo" src={src} alt="" /> : null);
+
 export const Offline = ({ show }: { show: boolean }) => show && <div className="offline" role="status">انقطع الاتصال بالسيرفر. جارٍ إعادة المحاولة</div>;
 
 // ---------- toast ----------

@@ -1,0 +1,28 @@
+name: Uptime
+on:
+  schedule: [{ cron: '*/10 * * * *' }]
+  workflow_dispatch:
+permissions: { issues: write }
+concurrency: uptime
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      URL: https://queue.kuw1.com/api/health
+      TITLE: "الموقع متوقف: queue.kuw1.com"
+    steps:
+      - run: |
+          up=no
+          for i in 1 2 3; do
+            curl -fsS -m 15 "$URL" && up=yes && break
+            sleep 30
+          done
+          open=$(gh issue list --state open --author 'github-actions[bot]' --json number,title --jq "map(select(.title == env.TITLE))[0].number // empty")
+          if [ $up = no ] && [ -z "$open" ]; then
+            gh issue create --title "$TITLE" --assignee "${{ github.repository_owner }}" --body "فشل فحص $URL ثلاث مرات متتالية. سيُغلق هذا التنبيه تلقائياً عند عودة الموقع."
+          elif [ $up = yes ] && [ -n "$open" ]; then
+            gh issue close "$open" --comment "عاد الموقع للعمل."
+          fi

@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import type { AdminBranch, AdminData, AdminStaff } from '../../shared/types.ts';
 import { api, useLive, useLoad } from '../api.ts';
-import { AccountFields, Bar, Check, Code, Day, Denied, FormDialog, Money, Offline, PasswordForm, Stats, STATUS, Table, Tag, toast } from '../ui.tsx';
+import { shrink } from '../image.ts';
+import { AccountFields, Bar, Check, Code, Day, Denied, FormDialog, Logo, Money, Offline, PasswordForm, Stats, STATUS, Table, Tag, toast } from '../ui.tsx';
 import './admin.css';
 
 type Service = AdminBranch['services'][number];
@@ -78,12 +79,36 @@ export default function Admin() {
             ))}
           </Table>
         </section>
-        <div className="set"><PasswordForm /></div>
+        <div className="set"><BrandForm key={(c.color ?? '') + c.logo} company={c} reload={reload} /><PasswordForm /></div>
       </main>
       {dialog?.kind === 'branch' && <BranchForm {...props} item={dialog.item} save={save('branches', dialog.item?.id)} />}
       {dialog?.kind === 'staff' && <StaffForm {...props} item={dialog.item} save={save('staff', dialog.item?.id)} />}
       {dialog?.kind === 'service' && <ServiceForm {...props} item={dialog.item} save={save('services', dialog.item?.id)} />}
     </>
+  );
+}
+
+const STANDARD = '#073b46';
+
+function BrandForm({ company: c, reload }: { company: AdminData['company']; reload: () => Promise<void> }) {
+  return (
+    <form onSubmit={async (e) => {
+      e.preventDefault();
+      const f = new FormData(e.currentTarget), file = f.get('logo') as File, color = String(f.get('color'));
+      try {
+        const logo = f.has('removeLogo') ? null : file.size ? await shrink(file) : undefined;
+        await api('PUT', '/api/admin/branding', { color: color === STANDARD ? null : color, logo });
+        toast('تم حفظ شكل الشاشات');
+        await reload();
+      } catch (err) { toast((err as Error).message, true); }
+    }}>
+      <h2>شكل الشاشات</h2>
+      <Logo src={c.logo} />
+      <label>لوجو الشركة<input name="logo" type="file" accept="image/png,image/jpeg,image/webp" /></label>
+      {c.logo && <Check name="removeLogo" label="حذف اللوجو" />}
+      <label>لون الشاشات<input name="color" type="color" defaultValue={c.color ?? STANDARD} /></label>
+      <button className="primary">حفظ شكل الشاشات</button>
+    </form>
   );
 }
 

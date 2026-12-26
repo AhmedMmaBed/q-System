@@ -54,6 +54,7 @@ select { font: inherit; color: inherit; width: 100%; padding: .6em .8em; border:
 .notice { background: var(--sign); padding: .9rem 1.2rem; border-radius: 8px; font-weight: 500; }
 .status-grace, .status-expired { color: var(--bad); font-weight: 600; }
 
+.logo { display: block; object-fit: contain; }
 #toast { position: fixed; bottom: 1.5rem; inset-inline: 0; margin: auto; width: fit-content; max-width: 90vw; padding: .8em 1.4em; border-radius: 8px; background: var(--ink); color: #fff; visibility: hidden; z-index: 20; }
 #toast.show { visibility: visible; }
 #toast.bad { background: var(--bad); }

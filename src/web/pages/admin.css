@@ -2,3 +2,5 @@
 #branches [aria-pressed=true] { background: var(--petrol); color: #fff; border-color: var(--petrol); }
 .links { display: flex; flex-wrap: wrap; gap: .6rem 2rem; margin-top: 1rem; } .links a { color: inherit; text-underline-offset: .3em; }
 .sub { margin-bottom: 1rem; }
+.manage .logo { height: 5rem; max-width: 100%; }
+.manage input[type=color] { height: 3rem; padding: .3rem; cursor: pointer; }

@@ -3,6 +3,7 @@ import type { FastifyInstance } from 'fastify';
 import crypto from 'node:crypto';
 import { z } from 'zod';
 import type { AdminBranch, AdminData, Payment } from '../shared/types.ts';
+import { logoUrl } from './branding.ts';
 import { hashPassword, requireRole, signOut, type User } from './auth.ts';
 import { brokenUnique, rows, type Db, type Queryable, type Tx } from './db.ts';
 import { Fail, integer, line, maybePassword, newPassword, parse, username } from './errors.ts';
@@ -95,7 +96,7 @@ async function adminData(db: Db, companyId: number): Promise<AdminData> {
       .where(and(eq(branches.companyId, companyId), eq(tickets.day, day), eq(tickets.status, 'done'))).groupBy(tickets.staffId),
   ]);
   return {
-    company: { name: c!.name, price: c!.price, paidUntil: c!.paidUntil, daysLeft: daysBetween(day, c!.paidUntil), status: statusOf(c!, set!.graceDays), payments: paid.map(paymentJson) },
+    company: { name: c!.name, color: c!.color, logo: list[0] ? logoUrl(list[0].key, c!.logoVersion) : null, price: c!.price, paidUntil: c!.paidUntil, daysLeft: daysBetween(day, c!.paidUntil), status: statusOf(c!, set!.graceDays), payments: paid.map(paymentJson) },
     currency: set!.currency,
     branches: list.map((b) => {
       const { total = 0, waiting = 0, done = 0, noshow = 0, wait = null } = byBranch.find((x) => x.id === b.id) ?? {};

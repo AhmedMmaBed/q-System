@@ -1,5 +1,5 @@
 import { sql } from 'drizzle-orm';
-import { bigint, boolean, check, date, foreignKey, index, integer, pgTable, primaryKey, text, timestamp, unique, uniqueIndex } from 'drizzle-orm/pg-core';
+import { bigint, boolean, check, customType, date, foreignKey, index, integer, pgTable, primaryKey, text, timestamp, unique, uniqueIndex } from 'drizzle-orm/pg-core';
 
 // Tenancy is enforced by the database as well as the code: the composite foreign keys below make it
 // impossible to link a service, employee or ticket to a branch of another company.
@@ -24,7 +24,19 @@ export const companies = pgTable('companies', {
   paidUntil: date('paid_until', { mode: 'string' }).notNull(),
   timezone: text().notNull(),
   active: boolean().notNull().default(true),
+  /** Background of the public screens, #rrggbb. Null means the standard colour. */
+  color: text(),
+  /** Changes with every new logo, so browsers can cache each one forever. Null means no logo. */
+  logoVersion: text('logo_version'),
   createdAt: at('created_at').notNull().defaultNow(),
+});
+
+const bytes = customType<{ data: Buffer }>({ dataType: () => 'bytea' });
+/** Kept apart from companies so that everyday queries never load the images. */
+export const companyLogos = pgTable('company_logos', {
+  companyId: integer('company_id').primaryKey().references(() => companies.id),
+  type: text().notNull(),
+  data: bytes().notNull(),
 });
 
 export const payments = pgTable('payments', {
